@@ -1,10 +1,13 @@
 package com.project.crowdfunding.Config;
 
 import com.project.crowdfunding.Exception.CustomAccessDeniedHandler;
+import com.project.crowdfunding.Services.AuthService.CustomOAuth2UserService;
+import com.project.crowdfunding.Services.AuthService.OAuth2SuccessHandler;
 import com.project.crowdfunding.Services.AuthService.UserDetailsServiceImpl;
 import com.project.crowdfunding.utils.AuthEntryPointJwt;
 import com.project.crowdfunding.utils.JwtAuthFilter;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationProvider;
@@ -18,20 +21,22 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+
+@Slf4j
 @Configuration
 @EnableWebSecurity
+@RequiredArgsConstructor
 public class SecurityConfig {
 
-    @Autowired
-    private UserDetailsServiceImpl userDetailsServiceImpl;
-    @Autowired
-    private PasswordEncoder passwordEncoder;
-    @Autowired
-    private JwtAuthFilter jwtAuthFilter;
-    @Autowired
-    private AuthEntryPointJwt authEntryPointJwt;
-    @Autowired
-    private CustomAccessDeniedHandler accessDeniedHandler;
+    private final UserDetailsServiceImpl userDetailsServiceImpl;
+    private final PasswordEncoder passwordEncoder;
+    private final JwtAuthFilter jwtAuthFilter;
+    private final AuthEntryPointJwt authEntryPointJwt;
+    private final CustomAccessDeniedHandler accessDeniedHandler;
+    private final CustomOAuth2UserService oAuth2UserService;
+    private final OAuth2SuccessHandler oAuth2SuccessHandler;
 
     @Bean
     public SecurityFilterChain customSecurityFilter(HttpSecurity http) throws Exception{
@@ -46,6 +51,19 @@ public class SecurityConfig {
                 .httpBasic(Customizer.withDefaults())
                 .csrf(AbstractHttpConfigurer::disable)
                 .cors(Customizer.withDefaults())
+                .oauth2Login(oauth2 ->
+                        oauth2
+                                .userInfoEndpoint(userInfo -> userInfo.userService(oAuth2UserService))
+                                .successHandler(oAuth2SuccessHandler)
+                                .failureHandler((request, response, exception) -> {
+                                    log.error("OAuth2 authentication failed: {}", exception.getMessage(), exception);
+                                    String message = URLEncoder.encode(exception.getMessage(), StandardCharsets.UTF_8);
+
+                                    String redirectUrl = "http://localhost:5173/oauth-error?error=" + message;
+                                    response.sendRedirect(redirectUrl);
+                                })
+
+                )
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authenticationProvider(authenticationProvider())
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
