@@ -9,6 +9,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -51,10 +52,17 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(KycNotVerifiedException.class)
-    public ResponseEntity<ApiResponse> handleApiException(KycNotVerifiedException ex, HttpServletRequest servletRequest){
+    public ResponseEntity<ApiResponse> handleKycNotVerifiedException(KycNotVerifiedException ex, HttpServletRequest servletRequest){
         log.error("Unexpected error occurred!", ex);
         String message = ex.getMessage();
         return new ResponseEntity<>(ApiResponse.error("KYC Required!", message, servletRequest.getRequestURI()), HttpStatus.FORBIDDEN);
+    }
+
+    @ExceptionHandler(OAuth2AuthenticationException.class)
+    public ResponseEntity<ApiResponse> handleOAuth2AuthenticationException(OAuth2AuthenticationException ex, HttpServletRequest servletRequest){
+        log.error("Unexpected OAuth2 error occurred!", ex);
+        String message = ex.getMessage();
+        return new ResponseEntity<>(ApiResponse.error("Unable to login", message, servletRequest.getRequestURI()), HttpStatus.UNAUTHORIZED);
     }
 
 

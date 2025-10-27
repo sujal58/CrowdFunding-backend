@@ -1,6 +1,6 @@
 spring:
   application:
-  name: crowdfunding
+    name: crowdfunding
 
     #configuration for postgreSQL database
   datasource:
@@ -17,6 +17,23 @@ spring:
 
     hibernate:
         ddl-auto: update
+
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: ${GOOGLE_CLIENT_ID}
+            client-secret: ${GOOGLE_CLIENT_SECRET}
+            scope:
+              - email
+              - profile
+        provider:
+          google:
+            authorization-uri: https://accounts.google.com/o/oauth2/auth
+            token-uri: https://oauth2.googleapis.com/token
+            user-info-uri: https://www.googleapis.com/oauth2/v3/userinfo
+            user-name-attribute: sub
 
   jwt-secret: ${jwt_secretKey}
 
@@ -41,11 +58,11 @@ spring:
           starttls:
             enable: true
             required: true
-
-  redis:
-    host: localhost
-    port: 6379
-    client-type: jedis
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      client-type: jedis
 #   password: ${REDIS_PASSWORD}
 
   stripe:

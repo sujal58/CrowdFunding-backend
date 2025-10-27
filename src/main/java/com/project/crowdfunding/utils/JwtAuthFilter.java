@@ -42,7 +42,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                 SecurityContextHolder.getContext().setAuthentication(authenticationToken);
             }
         }catch (Exception e){
-            log.error("Error while authenticating user: {}", e.getMessage());
+            log.error("Error while authenticating user: {}", e.getMessage(), e);
         }
         filterChain.doFilter(request, response);
     }

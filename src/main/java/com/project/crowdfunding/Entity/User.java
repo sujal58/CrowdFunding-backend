@@ -2,6 +2,7 @@ package com.project.crowdfunding.Entity;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
+import com.project.crowdfunding.Enums.AuthProvider;
 import com.project.crowdfunding.Enums.KycStatus;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -56,6 +57,9 @@ public class User {
     @JoinTable(name = "user_roles", joinColumns = @JoinColumn(name = "user_id"),inverseJoinColumns = @JoinColumn(name = "role_id"))
     @Enumerated(EnumType.STRING)
     private Set<Role> roles = new HashSet<>();
+
+    @Enumerated(EnumType.STRING)
+    private AuthProvider provider = AuthProvider.MANUAL;
 
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonManagedReference
